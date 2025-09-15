@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Creator Pro</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .instagram-btn {
+            background: linear-gradient(135deg, #fd1d1d, #e1306c, #c13584, #833ab4);
+            color: white;
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .instagram-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .sidebar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            height: fit-content;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-section {
+            margin-bottom: 2rem;
+        }
+
+        .form-section h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .theme-selector {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .theme-option {
+            padding: 1rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .theme-option:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .theme-option.active {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .add-btn {
+            background: #28a745;
+            color: white;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .add-btn:hover {
+            background: #218838;
+            transform: translateY(-1px);
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .preview {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            min-height: 800px;
+        }
+
+        /* Theme Styles */
+        .theme-modern {
+            font-family: 'Segoe UI', sans-serif;
+            line-height: 1.6;
+        }
+
+        .theme-modern .resume-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .theme-modern h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .theme-classic {
+            font-family: Georgia, serif;
+            line-height: 1.7;
+        }
+
+        .theme-classic .resume-header {
+            border-bottom: 3px solid #333;
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .theme-classic h1 {
+            font-size: 2.2rem;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .theme-minimalist {
+            font-family: 'Helvetica', Arial, sans-serif;
+            line-height: 1.5;
+            color: #444;
+        }
+
+        .theme-minimalist .resume-header {
+            padding: 1rem 0;
+            border-left: 4px solid #667eea;
+            padding-left: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .theme-minimalist h1 {
+            font-size: 2rem;
+            font-weight: 300;
+            margin-bottom: 0.3rem;
+        }
+
+        .theme-creative {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+        }
+
+        .theme-creative .resume-header {
+            text-align: left;
+            margin-bottom: 2rem;
+        }
+
+        .theme-creative h1 {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .section {
+            margin-bottom: 2rem;
+        }
+
+        .section h2 {
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            color: #667eea;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 0.5rem;
+        }
+
+        .theme-classic .section h2 {
+            color: #333;
+            border-bottom-color: #333;
+        }
+
+        .theme-creative .section h2 {
+            color: white;
+            border-bottom-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .item {
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .item:last-child {
+            border-bottom: none;
+        }
+
+        .item h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .item .meta {
+            color: #666;
+            font-style: italic;
+            margin-bottom: 0.5rem;
+        }
+
+        .theme-creative .item .meta {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .skill-tag {
+            background: #667eea;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .theme-classic .skill-tag {
+            background: #333;
+        }
+
+        .theme-creative .skill-tag {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .remove-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 0.3rem 0.6rem;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            margin-left: 0.5rem;
+        }
+
+        .remove-btn:hover {
+            background: #c82333;
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+                max-width: 800px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+                margin: 1rem auto;
+            }
+
+            .header {
+                padding: 1rem;
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">Resume Creator Pro</div>
+        
+        <a href="https://www.instagram.com/code_and_beyond/?igshid=YmMyMTA2M2Y=" target="_blank" class="instagram-btn">
+            📷 Follow on Instagram - Code and Beyond
+        </a>
+    </div>
+
+    <div class="container">
+        <div class="sidebar">
+            <div class="form-section">
+                <h3>🎨 Choose Theme</h3>
+                <div class="theme-selector">
+                    <div class="theme-option active" data-theme="modern">
+                        <strong>Modern</strong><br>
+                        <small>Gradient & Clean</small>
+                    </div>
+                    <div class="theme-option" data-theme="classic">
+                        <strong>Classic</strong><br>
+                        <small>Professional</small>
+                    </div>
+                    <div class="theme-option" data-theme="minimalist">
+                        <strong>Minimalist</strong><br>
+                        <small>Simple & Clean</small>
+                    </div>
+                    <div class="theme-option" data-theme="creative">
+                        <strong>Creative</strong><br>
+                        <small>Bold & Colorful</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>👤 Personal Information</h3>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="fullName" placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label>Professional Title</label>
+                    <input type="text" id="title" placeholder="Software Developer">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="email" placeholder="john@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="text" id="phone" placeholder="+1 (555) 123-4567">
+                </div>
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" id="location" placeholder="New York, NY">
+                </div>
+                <div class="form-group">
+                    <label>LinkedIn</label>
+                    <input type="text" id="linkedin" placeholder="linkedin.com/in/johndoe">
+                </div>
+                <div class="form-group">
+                    <label>Website</label>
+                    <input type="text" id="website" placeholder="www.johndoe.com">
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>📝 Professional Summary</h3>
+                <div class="form-group">
+                    <textarea id="summary" rows="4" placeholder="Write a brief professional summary..."></textarea>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>💼 Experience</h3>
+                <div id="experienceContainer"></div>
+                <button class="add-btn" onclick="addExperience()">+ Add Experience</button>
+            </div>
+
+            <div class="form-section">
+                <h3>🎓 Education</h3>
+                <div id="educationContainer"></div>
+                <button class="add-btn" onclick="addEducation()">+ Add Education</button>
+            </div>
+
+            <div class="form-section">
+                <h3>🛠️ Skills</h3>
+                <div class="form-group">
+                    <input type="text" id="skillInput" placeholder="Type a skill and press Enter">
+                </div>
+                <div id="skillsContainer"></div>
+            </div>
+
+            <button class="download-btn" onclick="downloadPDF()">📄 Download Resume PDF</button>
+        </div>
+
+        <div class="preview">
+            <div id="resumePreview" class="theme-modern">
+                <div class="resume-header">
+                    <h1 id="previewName">Your Name</h1>
+                    <div id="previewTitle">Your Professional Title</div>
+                    <div id="previewContact"></div>
+                </div>
+
+                <div class="section" id="summarySection" style="display: none;">
+                    <h2>Professional Summary</h2>
+                    <p id="previewSummary"></p>
+                </div>
+
+                <div class="section" id="experienceSection" style="display: none;">
+                    <h2>Experience</h2>
+                    <div id="previewExperience"></div>
+                </div>
+
+                <div class="section" id="educationSection" style="display: none;">
+                    <h2>Education</h2>
+                    <div id="previewEducation"></div>
+                </div>
+
+                <div class="section" id="skillsSection" style="display: none;">
+                    <h2>Skills</h2>
+                    <div id="previewSkills" class="skills"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentTheme = 'modern';
+        let experiences = [];
+        let educations = [];
+        let skills = [];
+
+        // Theme switching
+        document.querySelectorAll('.theme-option').forEach(option => {
+            option.addEventListener('click', () => {
+                document.querySelectorAll('.theme-option').forEach(o => o.classList.remove('active'));
+                option.classList.add('active');
+                currentTheme = option.dataset.theme;
+                updateTheme();
+            });
+        });
+
+        function updateTheme() {
+            const preview = document.getElementById('resumePreview');
+            preview.className = `theme-${currentTheme}`;
+        }
+
+        // Real-time preview updates
+        document.getElementById('fullName').addEventListener('input', (e) => {
+            document.getElementById('previewName').textContent = e.target.value || 'Your Name';
+        });
+
+        document.getElementById('title').addEventListener('input', (e) => {
+            document.getElementById('previewTitle').textContent = e.target.value || 'Your Professional Title';
+        });
+
+        document.getElementById('summary').addEventListener('input', (e) => {
+            const section = document.getElementById('summarySection');
+            const preview = document.getElementById('previewSummary');
+            if (e.target.value) {
+                preview.textContent = e.target.value;
+                section.style.display = 'block';
+            } else {
+                section.style.display = 'none';
+            }
+        });
+
+        // Update contact information
+        function updateContact() {
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            const location = document.getElementById('location').value;
+            const linkedin = document.getElementById('linkedin').value;
+            const website = document.getElementById('website').value;
+
+            let contact = [];
+            if (email) contact.push(`📧 ${email}`);
+            if (phone) contact.push(`📱 ${phone}`);
+            if (location) contact.push(`📍 ${location}`);
+            if (linkedin) contact.push(`💼 ${linkedin}`);
+            if (website) contact.push(`🌐 ${website}`);
+
+            document.getElementById('previewContact').innerHTML = contact.join(' | ');
+        }
+
+        // Add event listeners for contact fields
+        ['email', 'phone', 'location', 'linkedin', 'website'].forEach(field => {
+            document.getElementById(field).addEventListener('input', updateContact);
+        });
+
+        // Experience management
+        function addExperience() {
+            const id = Date.now();
+            experiences.push({
+                id,
+                company: '',
+                position: '',
+                duration: '',
+                description: ''
+            });
+            renderExperienceForm();
+            renderExperiencePreview();
+        }
+
+        function removeExperience(id) {
+            experiences = experiences.filter(exp => exp.id !== id);
+            renderExperienceForm();
+            renderExperiencePreview();
+        }
+
+        function updateExperience(id, field, value) {
+            const exp = experiences.find(e => e.id === id);
+            if (exp) {
+                exp[field] = value;
+                renderExperiencePreview();
+            }
+        }
+
+        function renderExperienceForm() {
+            const container = document.getElementById('experienceContainer');
+            container.innerHTML = experiences.map(exp => `
+                <div style="border: 1px solid #ddd; padding: 1rem; margin-bottom: 1rem; border-radius: 8px;">
+                    <div class="form-group">
+                        <label>Company</label>
+                        <input type="text" value="${exp.company}" onchange="updateExperience(${exp.id}, 'company', this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label>Position</label>
+                        <input type="text" value="${exp.position}" onchange="updateExperience(${exp.id}, 'position', this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label>Duration</label>
+                        <input type="text" value="${exp.duration}" placeholder="Jan 2020 - Present" onchange="updateExperience(${exp.id}, 'duration', this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea rows="3" onchange="updateExperience(${exp.id}, 'description', this.value)">${exp.description}</textarea>
+                    </div>
+                    <button class="remove-btn" onclick="removeExperience(${exp.id})">Remove</button>
+                </div>
+            `).join('');
+        }
+
+        function renderExperiencePreview() {
+            const container = document.getElementById('previewExperience');
+            const section = document.getElementById('experienceSection');
+            
+            if (experiences.length > 0 && experiences.some(exp => exp.company || exp.position)) {
+                container.innerHTML = experiences.map(exp => `
+                    <div class="item">
+                        <h3>${exp.position} ${exp.company ? `at ${exp.company}` : ''}</h3>
+                        <div class="meta">${exp.duration}</div>
+                        <p>${exp.description}</p>
+                    </div>
+                `).join('');
+                section.style.display = 'block';
+            } else {
+                section.style.display = 'none';
+            }
+        }
+
+        // Education management
+        function addEducation() {
+            const id = Date.now();
+            educations.push({
+                id,
+                school: '',
+                degree: '',
+                duration: '',
+                description: ''
+            });
+            renderEducationForm();
+            renderEducationPreview();
+        }
+
+        function removeEducation(id) {
+            educations = educations.filter(edu => edu.id !== id);
+            renderEducationForm();
+            renderEducationPreview();
+        }
+
+        function updateEducation(id, field, value) {
+            const edu = educations.find(e => e.id === id);
+            if (edu) {
+                edu[field] = value;
+                renderEducationPreview();
+            }
+        }
+
+        function renderEducationForm() {
+            const container = document.getElementById('educationContainer');
+            container.innerHTML = educations.map(edu => `
+                <div style="border: 1px solid #ddd; padding: 1rem; margin-bottom: 1rem; border-radius: 8px;">
+                    <div class="form-group">
+                        <label>School/University</label>
+                        <input type="text" value="${edu.school}" onchange="updateEducation(${edu.id}, 'school', this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label>Degree</label>
+                        <input type="text" value="${edu.degree}" onchange="updateEducation(${edu.id}, 'degree', this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label>Duration</label>
+                        <input type="text" value="${edu.duration}" placeholder="2018 - 2022" onchange="updateEducation(${edu.id}, 'duration', this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label>Description (Optional)</label>
+                        <textarea rows="2" onchange="updateEducation(${edu.id}, 'description', this.value)">${edu.description}</textarea>
+                    </div>
+                    <button class="remove-btn" onclick="removeEducation(${edu.id})">Remove</button>
+                </div>
+            `).join('');
+        }
+
+        function renderEducationPreview() {
+            const container = document.getElementById('previewEducation');
+            const section = document.getElementById('educationSection');
+            
+            if (educations.length > 0 && educations.some(edu => edu.school || edu.degree)) {
+                container.innerHTML = educations.map(edu => `
+                    <div class="item">
+                        <h3>${edu.degree} ${edu.school ? `from ${edu.school}` : ''}</h3>
+                        <div class="meta">${edu.duration}</div>
+                        ${edu.description ? `<p>${edu.description}</p>` : ''}
+                    </div>
+                `).join('');
+                section.style.display = 'block';
+            } else {
+                section.style.display = 'none';
+            }
+        }
+
+        // Skills management
+        document.getElementById('skillInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && e.target.value.trim()) {
+                addSkill(e.target.value.trim());
+                e.target.value = '';
+            }
+        });
+
+        function addSkill(skillName) {
+            if (!skills.includes(skillName)) {
+                skills.push(skillName);
+                renderSkills();
+            }
+        }
+
+        function removeSkill(skillName) {
+            skills = skills.filter(skill => skill !== skillName);
+            renderSkills();
+        }
+
+        function renderSkills() {
+            const container = document.getElementById('skillsContainer');
+            const preview = document.getElementById('previewSkills');
+            const section = document.getElementById('skillsSection');
+
+            // Render form
+            container.innerHTML = skills.map(skill => `
+                <span style="display: inline-block; background: #f8f9fa; padding: 0.3rem 0.8rem; margin: 0.2rem; border-radius: 15px; font-size: 0.9rem;">
+                    ${skill}
+                    <button class="remove-btn" style="margin-left: 0.5rem; font-size: 0.7rem;" onclick="removeSkill('${skill}')">×</button>
+                </span>
+            `).join('');
+
+            // Render preview
+            if (skills.length > 0) {
+                preview.innerHTML = skills.map(skill => `<span class="skill-tag">${skill}</span>`).join('');
+                section.style.display = 'block';
+            } else {
+                section.style.display = 'none';
+            }
+        }
+
+        // PDF Download
+        async function downloadPDF() {
+            const { jsPDF } = window.jspdf;
+            const element = document.getElementById('resumePreview');
+            
+            try {
+                // Show loading state
+                const downloadBtn = document.querySelector('.download-btn');
+                const originalText = downloadBtn.textContent;
+                downloadBtn.textContent = '⏳ Generating PDF...';
+                downloadBtn.disabled = true;
+                
+                // Create a clone of the element for PDF generation
+                const clonedElement = element.cloneNode(true);
+                clonedElement.id = 'pdf-clone';
+                
+                // Style the clone for better PDF rendering while preserving design
+                clonedElement.style.cssText = `
+                    position: absolute;
+                    left: -9999px;
+                    top: 0;
+                    width: 794px;
+                    min-height: auto;
+                    max-height: none;
+                    overflow: visible;
+                    background: white;
+                    padding: 20px;
+                    box-sizing: border-box;
+                    transform: scale(1);
+                    transform-origin: top left;
+                    font-smoothing: antialiased;
+                    -webkit-font-smoothing: antialiased;
+                    -moz-osx-font-smoothing: grayscale;
+                `;
+                
+                // Fix gradients and complex CSS for PDF rendering
+                const fixElementForPDF = (elem) => {
+                    // Handle gradient backgrounds by converting to solid colors or images
+                    const style = window.getComputedStyle(elem);
+                    
+                    // Fix backdrop-filter issues
+                    if (style.backdropFilter && style.backdropFilter !== 'none') {
+                        elem.style.backdropFilter = 'none';
+                        elem.style.webkitBackdropFilter = 'none';
+                    }
+                    
+                    // Fix modern theme gradient headers
+                    if (elem.classList.contains('resume-header') && currentTheme === 'modern') {
+                        elem.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+                        elem.style.color = 'white';
+                    }
+                    
+                    // Fix creative theme gradients
+                    if (currentTheme === 'creative') {
+                        if (elem.id === 'pdf-clone' || elem.classList.contains('theme-creative')) {
+                            elem.style.background = 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)';
+                            elem.style.color = 'white';
+                        }
+                        // Fix skill tags in creative theme
+                        if (elem.classList.contains('skill-tag')) {
+                            elem.style.background = 'rgba(255, 255, 255, 0.3)';
+                            elem.style.color = 'white';
+                            elem.style.backdropFilter = 'none';
+                        }
+                    }
+                    
+                    // Fix skill tags for other themes
+                    if (elem.classList.contains('skill-tag')) {
+                        if (currentTheme === 'modern') {
+                            elem.style.background = '#667eea';
+                            elem.style.color = 'white';
+                        } else if (currentTheme === 'classic') {
+                            elem.style.background = '#333';
+                            elem.style.color = 'white';
+                        } else if (currentTheme === 'minimalist') {
+                            elem.style.background = '#667eea';
+                            elem.style.color = 'white';
+                        }
+                    }
+                    
+                    // Fix section headers
+                    if (elem.tagName === 'H2' && elem.parentElement?.classList.contains('section')) {
+                        if (currentTheme === 'modern' || currentTheme === 'minimalist') {
+                            elem.style.color = '#667eea';
+                            elem.style.borderBottom = '2px solid #667eea';
+                        } else if (currentTheme === 'classic') {
+                            elem.style.color = '#333';
+                            elem.style.borderBottom = '2px solid #333';
+                        } else if (currentTheme === 'creative') {
+                            elem.style.color = 'white';
+                            elem.style.borderBottom = '2px solid rgba(255, 255, 255, 0.5)';
+                        }
+                    }
+                    
+                    // Recursively fix child elements
+                    for (let child of elem.children) {
+                        fixElementForPDF(child);
+                    }
+                };
+                
+                // Append clone to body
+                document.body.appendChild(clonedElement);
+                
+                // Apply fixes
+                fixElementForPDF(clonedElement);
+                
+                // Wait for rendering and font loading
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                // Configure html2canvas with optimized settings for design preservation
+                const canvas = await html2canvas(clonedElement, {
+                    scale: 2,
+                    useCORS: true,
+                    allowTaint: false,
+                    backgroundColor: currentTheme === 'creative' ? null : '#ffffff',
+                    logging: false,
+                    width: clonedElement.scrollWidth,
+                    height: clonedElement.scrollHeight,
+                    windowWidth: clonedElement.scrollWidth,
+                    windowHeight: clonedElement.scrollHeight,
+                    scrollX: 0,
+                    scrollY: 0,
+                    foreignObjectRendering: false,
+                    imageTimeout: 15000,
+                    removeContainer: false,
+                    onclone: (clonedDoc) => {
+                        // Additional fixes in the cloned document
+                        const clonedContainer = clonedDoc.getElementById('pdf-clone');
+                        if (clonedContainer) {
+                            // Ensure fonts are loaded
+                            clonedContainer.style.fontFamily = window.getComputedStyle(element).fontFamily;
+                            
+                            // Fix any remaining transform issues
+                            const allElements = clonedContainer.getElementsByTagName('*');
+                            for (let elem of allElements) {
+                                elem.style.transform = elem.style.transform.replace('translateZ(0)', '');
+                                elem.style.willChange = 'auto';
+                                
+                                // Force hardware acceleration off
+                                if (elem.style.transform === 'translateZ(0px)') {
+                                    elem.style.transform = 'none';
+                                }
+                            }
+                        }
+                    }
+                });
+                
+                // Remove the clone
+                document.body.removeChild(clonedElement);
+                
+                // Verify canvas was created successfully
+                if (!canvas || canvas.width === 0 || canvas.height === 0) {
+                    throw new Error('Canvas generation failed');
+                }
+                
+                // Create PDF with high quality
+                const imgData = canvas.toDataURL('image/png', 1.0);
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = pdf.internal.pageSize.getHeight();
+                const margin = 10;
+                const contentWidth = pdfWidth - (margin * 2);
+                const contentHeight = pdfHeight - (margin * 2);
+                
+                const imgWidth = canvas.width;
+                const imgHeight = canvas.height;
+                const sideMargin = margin; // Define sideMargin variable
+                const bottomMargin = margin; // Define bottomMargin variable
+                const topMargin = margin * 0.01; // Reduce top margin by 80%
+                const ratio = contentWidth / (imgWidth / 2); // Account for scale
+                const scaledHeight = (imgHeight / 2) * ratio;
+                
+                // Handle single or multi-page
+                if (scaledHeight <= contentHeight) {
+                    // Single page - center vertically if smaller than page
+                    const yOffset = scaledHeight < contentHeight ? (contentHeight - scaledHeight) / 2 : 0;
+                    pdf.addImage(imgData, 'PNG', sideMargin, topMargin + yOffset, contentWidth, scaledHeight);
+                } else {
+                    // Multi-page
+                    let yPosition = 0;
+                    const scaleFactor = 2; // Account for canvas scale
+                    
+                    while (yPosition < imgHeight) {
+                        if (yPosition > 0) {
+                            pdf.addPage();
+                        }
+                        
+                        const remainingHeight = imgHeight - yPosition;
+                        const pageHeight = Math.min(contentHeight / ratio * scaleFactor, remainingHeight);
+                        
+                        // Create page canvas
+                        const pageCanvas = document.createElement('canvas');
+                        pageCanvas.width = imgWidth;
+                        pageCanvas.height = pageHeight;
+                        const ctx = pageCanvas.getContext('2d');
+                        
+                        // Set background color based on theme
+                        if (currentTheme === 'creative') {
+                            const gradient = ctx.createLinearGradient(0, 0, imgWidth, pageHeight);
+                            gradient.addColorStop(0, '#f093fb');
+                            gradient.addColorStop(1, '#f5576c');
+                            ctx.fillStyle = gradient;
+                        } else {
+                            ctx.fillStyle = '#ffffff';
+                        }
+                        ctx.fillRect(0, 0, imgWidth, pageHeight);
+                        
+                        // Draw page content
+                        ctx.drawImage(canvas, 0, yPosition, imgWidth, pageHeight, 0, 0, imgWidth, pageHeight);
+                        
+                        const pageImgData = pageCanvas.toDataURL('image/png', 1.0);
+                        const pageScaledHeight = pageHeight / scaleFactor * ratio;
+                        pdf.addImage(pageImgData, 'PNG', sideMargin, topMargin, contentWidth, pageScaledHeight);
+                        
+                        yPosition += pageHeight;
+                    }
+                }
+                
+                // Generate filename and download
+                const fileName = (document.getElementById('fullName').value || 'Resume')
+                    .replace(/[^a-zA-Z0-9\s]/g, '')
+                    .replace(/\s+/g, '_')
+                    .substring(0, 50);
+                
+                pdf.save(`${fileName}_Resume.pdf`);
+                
+                // Success message
+                setTimeout(() => {
+                    alert('✅ PDF downloaded successfully with original design!');
+                }, 200);
+                
+            } catch (error) {
+                console.error('PDF Generation Error:', error);
+                alert(`❌ Error generating PDF: ${error.message}\n\nPlease try:\n1. Refreshing the page\n2. Using Chrome or Firefox\n3. Reducing content if very long`);
+            } finally {
+                // Cleanup
+                const existingClone = document.getElementById('pdf-clone');
+                if (existingClone && existingClone.parentNode) {
+                    existingClone.parentNode.removeChild(existingClone);
+                }
+                
+                // Restore button
+                const downloadBtn = document.querySelector('.download-btn');
+                downloadBtn.textContent = '📄 Download Resume PDF';
+                downloadBtn.disabled = false;
+            }
+        }
+
+        // Initialize with sample data
+        function initSampleData() {
+            document.getElementById('fullName').value = 'John Doe';
+            document.getElementById('title').value = 'Software Developer';
+            document.getElementById('email').value = 'john.doe@email.com';
+            document.getElementById('phone').value = '+1 (555) 123-4567';
+            document.getElementById('location').value = 'New York, NY';
+            document.getElementById('linkedin').value = 'linkedin.com/in/johndoe';
+            document.getElementById('summary').value = 'Experienced software developer with 5+ years of expertise in full-stack development, specializing in JavaScript, React, and Node.js. Passionate about creating efficient, scalable solutions and mentoring junior developers.';
+            
+            // Trigger updates
+            document.getElementById('fullName').dispatchEvent(new Event('input'));
+            document.getElementById('title').dispatchEvent(new Event('input'));
+            document.getElementById('summary').dispatchEvent(new Event('input'));
+            updateContact();
+            
+            // Add sample experience
+            addExperience();
+            setTimeout(() => {
+                updateExperience(experiences[0].id, 'company', 'Tech Solutions Inc.');
+                updateExperience(experiences[0].id, 'position', 'Senior Software Developer');
+                updateExperience(experiences[0].id, 'duration', 'Jan 2020 - Present');
+                updateExperience(experiences[0].id, 'description', 'Led development of key features for the main product, resulting in 30% increase in user engagement. Mentored 3 junior developers and implemented best practices for code quality.');
+            }, 100);
+            
+            // Add sample education
+            addEducation();
+            setTimeout(() => {
+                updateEducation(educations[0].id, 'school', 'University of Technology');
+                updateEducation(educations[0].id, 'degree', 'Bachelor of Science in Computer Science');
+                updateEducation(educations[0].id, 'duration', '2015 - 2019');
+            }, 100);
+            
+            // Add sample skills
+            ['JavaScript', 'React', 'Node.js', 'Python', 'SQL', 'Git'].forEach(skill => {
+                addSkill(skill);
+            });
+        }
+
+        // Initialize the app
+        initSampleData();
+    </script>
+</body>
+</html>
